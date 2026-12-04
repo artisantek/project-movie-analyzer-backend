@@ -1,0 +1,53 @@
+{{- if and .Values.blueGreen .Values.blueGreen.enabled }}
+---
+# Backend Active Service (routes live traffic to activeSlot)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.backend.name }}
+  labels:
+    app: {{ .Values.backend.name }}
+spec:
+  selector:
+    app: {{ .Values.backend.name }}
+    slot: {{ .Values.blueGreen.activeSlot }}
+  ports:
+  - port: {{ .Values.backend.service.port }}
+    targetPort: {{ .Values.backend.service.targetPort }}
+  type: {{ .Values.backend.service.type }}
+{{- range $slot := list "blue" "green" }}
+---
+# Backend Slot Service ({{ $slot }})
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Values.backend.name }}-{{ $slot }}
+  labels:
+    app: {{ $.Values.backend.name }}
+    slot: {{ $slot }}
+spec:
+  selector:
+    app: {{ $.Values.backend.name }}
+    slot: {{ $slot }}
+  ports:
+  - port: {{ $.Values.backend.service.port }}
+    targetPort: {{ $.Values.backend.service.targetPort }}
+  type: {{ $.Values.backend.service.type }}
+{{- end }}
+{{- else }}
+---
+# Backend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.backend.name }}
+  labels:
+    app: {{ .Values.backend.name }}
+spec:
+  selector:
+    app: {{ .Values.backend.name }}
+  ports:
+  - port: {{ .Values.backend.service.port }}
+    targetPort: {{ .Values.backend.service.targetPort }}
+  type: {{ .Values.backend.service.type }}
+{{- end }}
