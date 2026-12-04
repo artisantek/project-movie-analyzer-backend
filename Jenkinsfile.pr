@@ -25,19 +25,20 @@ pipeline {
 
         stage("Sonarqube Analysis") {
             steps {
+                sh "mvn -B compile"
                 script {
                     def scannerHome = tool 'sonar-scanner'
                     withSonarQubeEnv('sonar-server') {
                         sh """
                         ${scannerHome}/bin/sonar-scanner \\
                         -Dsonar.projectName="movie-analyzer-backend" \\
-                        -Dsonar.projectKey="movie-analyzer-backend"
+                        -Dsonar.projectKey="movie-analyzer-backend" \\
+                        -Dsonar.java.binaries=target/classes
                         """
                     }
                 }
             }
         }
-
         stage("Sonar Quality Gate") {
            steps {
                 script {
